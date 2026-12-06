@@ -1,0 +1,299 @@
+/* The Velvet Key — layout, HUD, dialogue, inventory, modals, title/ending. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: #0e1a24;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #eadfc8;
+  overflow: hidden;
+}
+
+#app {
+  width: 100vw; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+}
+
+#stage-wrap {
+  position: relative;
+  width: 1280px; height: 800px;
+  transform-origin: center center;
+  flex: none;
+}
+
+#stage {
+  position: absolute; inset: 0;
+  background: #16242e;
+  overflow: hidden;
+  transition: opacity 0.25s ease;
+  user-select: none;
+}
+#stage.fading { opacity: 0; }
+
+#scene-box, #scene-box svg {
+  position: absolute; inset: 0;
+  width: 1280px; height: 800px;
+}
+
+#nora-layer {
+  position: absolute;
+  width: 90px; height: 205px;
+  pointer-events: none;
+  z-index: 5;
+}
+#nora-layer.walking .nora-figure {
+  animation: bob 0.28s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
+}
+
+.bell-figure { animation: breathe 3.2s ease-in-out infinite alternate; transform-origin: center bottom; }
+@keyframes breathe {
+  from { transform: translate(560px, 620px) scaleY(1); }
+  to { transform: translate(560px, 620px) scaleY(1.015); }
+}
+.sway { animation: sway 5s ease-in-out infinite alternate; transform-origin: 640px 0; }
+@keyframes sway {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
+}
+.pendulum { animation: pend 1.6s ease-in-out infinite alternate; transform-origin: 865px 370px; }
+@keyframes pend {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+.rain { animation: rain-fall 0.9s linear infinite; }
+@keyframes rain-fall {
+  from { transform: translateY(-12px); opacity: 0; }
+  30% { opacity: 0.55; }
+  to { transform: translateY(26px); opacity: 0; }
+}
+
+/* Hotspots are invisible until hovered: then a soft warm wash glows over
+   the object. No dashed boxes. Cursor is a magnifier for things to
+   inspect, a hand for doors and things that open. */
+.hotspot { cursor: pointer; }
+.hotspot[data-cursor="zoom-in"] { cursor: zoom-in; }
+.hotspot rect, .hotspot ellipse {
+  fill: rgba(242, 176, 78, 0.0);
+  stroke: none;
+}
+.hotspot:hover rect, .hotspot:hover ellipse {
+  fill: url(#hotGlow);
+}
+
+/* Metal glints shimmer faintly. */
+.glint { animation: glint-pulse 2.4s ease-in-out infinite alternate; }
+@keyframes glint-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 0.95; }
+}
+
+#tooltip {
+  position: absolute; z-index: 20;
+  display: none;
+  background: rgba(14, 26, 36, 0.92);
+  border: 1px solid #f2b04e;
+  color: #eadfc8;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  padding: 5px 10px; border-radius: 4px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* HUD: objective top, dialogue + inventory bottom. */
+#hud {
+  position: absolute; inset: 0;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10;
+}
+#hud > * { pointer-events: auto; }
+
+#topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  background: linear-gradient(rgba(14, 26, 36, 0.92), rgba(14, 26, 36, 0.55) 80%, transparent);
+  pointer-events: none;
+}
+#topbar .hud-btns { pointer-events: auto; }
+#objective {
+  font-size: 17px; font-style: italic;
+  color: #f2b04e;
+  text-shadow: 0 1px 3px #000;
+}
+#scene-name {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+  color: #d9c9a8;
+}
+.hud-btns { display: flex; gap: 8px; }
+.hud-btns button, .dlg-btn, .modal-actions button, .clock-btns button {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  background: rgba(22, 36, 46, 0.9);
+  color: #eadfc8;
+  border: 1px solid #6e4f30;
+  border-radius: 5px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.hud-btns button:hover, .dlg-btn:hover, .modal-actions button:hover, .clock-btns button:hover {
+  border-color: #f2b04e; color: #fff;
+}
+.modal-actions button.primary, .dlg-btn:first-child {
+  background: #8a4b2d; border-color: #f2b04e;
+}
+
+#bottombar {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 0 14px 10px;
+  pointer-events: none;
+}
+#bottombar #dialogue, #bottombar #inventory { pointer-events: auto; }
+#narration-log { font-size: 13px; color: #9db8c8; font-style: italic; min-height: 18px; }
+#narration-log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#narration-line {
+  font-size: 18px; line-height: 1.35;
+  background: rgba(14, 26, 36, 0.88);
+  border-left: 3px solid #f2b04e;
+  padding: 8px 12px;
+  min-height: 42px;
+}
+#dialogue {
+  display: none;
+  background: rgba(22, 36, 46, 0.95);
+  border: 1px solid #6e4f30;
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+.dlg-speaker { color: #f2b04e; font-size: 15px; font-style: italic; margin-bottom: 4px; }
+.dlg-text { font-size: 18px; line-height: 1.4; margin-bottom: 8px; }
+.dlg-choices { display: flex; gap: 8px; flex-wrap: wrap; }
+
+#inventory {
+  display: flex; gap: 8px; align-items: center;
+  background: rgba(14, 26, 36, 0.88);
+  border: 1px solid #6e4f30;
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-height: 62px;
+}
+.inv-empty { font-family: system-ui, -apple-system, sans-serif; font-size: 13px; color: #9db8c8; }
+.slot {
+  display: flex; flex-direction: column; align-items: center;
+  background: #1d2f3d;
+  border: 1px solid #5d4128;
+  border-radius: 5px;
+  padding: 3px 8px 2px;
+  cursor: pointer;
+  color: #eadfc8;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  min-width: 74px;
+}
+.slot:hover { border-color: #f2b04e; }
+.slot.selected {
+  border-color: #f2b04e;
+  background: #3a2d22;
+  box-shadow: 0 0 10px rgba(242, 176, 78, 0.55);
+}
+
+/* Modals */
+#modal-root .modal {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 18, 24, 0.72);
+  z-index: 30;
+}
+.modal-box {
+  background: linear-gradient(160deg, #2c4256 0%, #1d2f3d 45%, #141f2b 100%);
+  border: 1px solid #f2b04e;
+  border-radius: 8px;
+  padding: 20px 26px;
+  width: 460px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), 0 0 60px rgba(242, 176, 78, 0.08);
+}
+.modal-box h2 { margin: 0 0 4px; color: #f2b04e; font-size: 24px; }
+.modal-sub { font-size: 15px; font-style: italic; color: #d9c9a8; margin: 0 0 12px; }
+.clock-face { margin: 4px auto; }
+.clock-readout { font-size: 34px; letter-spacing: 4px; color: #fff; margin: 6px 0 10px; }
+.clock-btns { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+.modal-actions { display: flex; gap: 10px; justify-content: center; }
+.modal-msg { min-height: 20px; font-style: italic; color: #f2b04e; margin: 12px 0 0; }
+.safe-dials { display: flex; gap: 12px; justify-content: center; margin: 10px 0 16px; }
+.dial {
+  width: 56px; height: 72px;
+  font-family: Georgia, serif; font-size: 36px;
+  background: #16242e; color: #eadfc8;
+  border: 2px solid #6e4f30; border-radius: 6px;
+  cursor: pointer;
+}
+.dial:hover { border-color: #f2b04e; }
+
+/* Title & ending overlays: same depth treatment as the scenes — a warm
+   key light from above, a dark vignette at the edges, gold glow on the
+   title. Text unchanged. */
+.overlay {
+  position: absolute; inset: 0; z-index: 40;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(242, 176, 78, 0.16) 0%, rgba(242, 176, 78, 0) 55%),
+    radial-gradient(ellipse at 50% 46%, rgba(36, 57, 74, 0) 55%, rgba(5, 10, 15, 0.65) 100%),
+    radial-gradient(ellipse at 50% 40%, #24394a 0%, #0e1a24 70%);
+  padding: 40px;
+}
+.overlay h1 {
+  font-size: 64px; margin: 0;
+  color: #f2b04e;
+  text-shadow: 0 3px 18px rgba(242, 176, 78, 0.45), 0 1px 2px rgba(0, 0, 0, 0.8);
+  letter-spacing: 2px;
+}
+.overlay h2 {
+  font-size: 26px; font-style: italic; font-weight: normal;
+  color: #eadfc8; margin: 8px 0 22px;
+}
+.premise {
+  max-width: 640px; font-size: 18px; line-height: 1.55; color: #d9c9a8;
+  margin: 0 0 26px;
+}
+.big-btn {
+  font-family: Georgia, serif; font-size: 22px;
+  background: #8a4b2d; color: #fff;
+  border: 2px solid #f2b04e; border-radius: 6px;
+  padding: 12px 34px; cursor: pointer;
+}
+.big-btn:hover { background: #a35a35; }
+.link-btn {
+  margin-top: 16px;
+  background: none; border: none; cursor: pointer;
+  color: #9db8c8; font-size: 15px; font-style: italic;
+  text-decoration: underline;
+}
+#title-help {
+  display: none; max-width: 620px; margin-top: 18px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 15px; line-height: 1.5; color: #d9c9a8;
+  background: rgba(22, 36, 46, 0.9);
+  border: 1px solid #6e4f30; border-radius: 6px;
+  padding: 12px 16px; text-align: left;
+}
+#ending-screen { display: none; }
+#ending-epilogue { max-width: 620px; font-size: 18px; line-height: 1.55; color: #d9c9a8; }
+.stats {
+  display: flex; gap: 36px; margin: 22px 0 26px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.stats div { text-align: center; }
+.stats .num { font-family: Georgia, serif; font-size: 30px; color: #f2b04e; }
+.stats .lbl { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #9db8c8; }
+.credit { margin-top: 26px; font-size: 13px; color: #5a6e7d; font-style: italic; }

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Velvet Key — A Nora Vane Mystery</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage-wrap">
+    <div id="stage">
+      <div id="scene-box"></div>
+      <div id="nora-layer"></div>
+      <div id="tooltip"></div>
+
+      <div id="hud">
+        <div id="topbar">
+          <div id="objective">Objective: Find Aldous Crane&rsquo;s missing will.</div>
+          <div id="scene-name">Greyharbor &middot; 1952</div>
+          <div class="hud-btns">
+            <button type="button" id="btn-hint" title="Hint (H)">Hint</button>
+            <button type="button" id="btn-sound" title="Sound (M)">Sound: On</button>
+            <button type="button" id="btn-help" title="How to play">?</button>
+            <button type="button" id="btn-restart" title="Restart the case">Restart</button>
+          </div>
+        </div>
+        <div id="bottombar">
+          <div id="dialogue"></div>
+          <div id="narration-log"></div>
+          <div id="narration-line"></div>
+          <div id="inventory"></div>
+        </div>
+      </div>
+
+      <div id="modal-root"></div>
+
+      <div id="title-screen" class="overlay">
+        <h1>The Velvet Key</h1>
+        <h2>A Nora Vane Mystery</h2>
+        <p class="premise">Greyharbor, 1952. Industrialist Aldous Crane vanished from his locked
+        study last night. His will is missing, and his partner Edwin Marsh stands to
+        inherit everything. Private detective Nora Vane has one night to find the truth.</p>
+        <button type="button" id="btn-begin" class="big-btn">Begin the Case</button>
+        <button type="button" id="btn-help-title" class="link-btn">How to play</button>
+        <div id="title-help">
+          Click a glowing spot to walk there and look, take, or talk. Click an item in your
+          inventory to pick it up, then click a spot to use it there. Read what you find &mdash;
+          the house keeps its secrets in writing. The Hint button always knows the next step.
+          There is no way to lose: wrong moves only earn a sharp reply.
+        </div>
+        <div class="credit">An original noir mystery &middot; all art and sound made in code &middot; no timers, no fail state</div>
+      </div>
+
+      <div id="ending-screen" class="overlay">
+        <h1>Case Closed</h1>
+        <h2>The will stood.</h2>
+        <p id="ending-epilogue"></p>
+        <div class="stats">
+          <div><div class="num" id="ending-time">--:--</div><div class="lbl">Time</div></div>
+          <div><div class="num" id="ending-hints">0</div><div class="lbl">Hints used</div></div>
+          <div><div class="num" id="ending-clicks">0</div><div class="lbl">Clicks</div></div>
+        </div>
+        <button type="button" id="btn-again" class="big-btn">Play Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
